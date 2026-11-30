@@ -20,15 +20,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.1",
-    "ws": "^8.18.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.23.0",
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^22.20.7",
     "@types/ws": "^8.5.0",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }
