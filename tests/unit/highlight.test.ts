@@ -58,6 +58,15 @@ describe('scanChordProLine', () => {
     expect(scanChordProLine('| C . . . |')).toEqual([]);
   });
 
+  it('labels bar markers apart from chords', () => {
+    expect(scanChordProLine('[F]At[|] [Dm7]last[|:]')).toEqual([
+      { from: 0, to: 3, kind: 'chord' },
+      { from: 5, to: 8, kind: 'bar' },
+      { from: 9, to: 14, kind: 'chord' },
+      { from: 18, to: 22, kind: 'bar' }
+    ]);
+  });
+
   it('keeps ranges in ascending order for every token kind', () => {
     const tokens = scanChordProLine('{comment: [x]} [Am] {chorus}');
     expect(tokens.map((token) => token.from)).toEqual(

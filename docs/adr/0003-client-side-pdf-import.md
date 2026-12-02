@@ -1,4 +1,4 @@
-# ADR 0003 — Client-side PDF import
+# ADR 0003: Client-side PDF import
 
 ## Context
 

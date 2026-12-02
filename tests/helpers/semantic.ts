@@ -43,7 +43,9 @@ function normalizeItem(item: SectionItem): unknown {
       ...item,
       words: item.words.map((word) => ({
         text: word.text,
-        chords: word.chords.map(semanticChord)
+        chords: word.chords.map(semanticChord),
+        barBefore: word.barBefore,
+        barAfter: word.barAfter
       }))
     };
   }

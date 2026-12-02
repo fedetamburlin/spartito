@@ -5,7 +5,9 @@
  * and never overlap (a directive swallows brackets inside it).
  */
 
-export type HighlightKind = 'chord' | 'directive' | 'comment';
+import { isBarSymbol } from './chords';
+
+export type HighlightKind = 'chord' | 'bar' | 'directive' | 'comment';
 
 export interface HighlightToken {
   from: number;
@@ -26,7 +28,7 @@ export function scanChordProLine(line: string): HighlightToken[] {
     const from = match.index ?? 0;
     let kind: HighlightKind;
     if (text.startsWith('[')) {
-      kind = 'chord';
+      kind = isBarSymbol(text.slice(1, -1)) ? 'bar' : 'chord';
     } else if (COMMENT_PATTERN.test(text)) {
       kind = 'comment';
     } else {

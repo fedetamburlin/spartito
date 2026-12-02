@@ -1,4 +1,4 @@
-import { isChordToken } from './chords';
+import { isBarSymbol, isChordToken, normalizeBarSymbol } from './chords';
 import {
   BLOCK_DIRECTIVES,
   CAPO_DIRECTIVE,
@@ -60,10 +60,17 @@ export function parseCapoValue(value: string): number | null {
 export function parseLine(text: string): Line {
   const words: Word[] = [];
   let pending: string[] = [];
+  let leadingBar: string | undefined;
 
   const pushText = (chunk: string) => {
     const parts = chunk.split(/\s+/).filter((part) => part.length > 0);
     parts.forEach((part, index) => {
+      if (index === 0 && leadingBar && words.length === 0) {
+        words.push({ text: part, chords: pending, barBefore: leadingBar });
+        pending = [];
+        leadingBar = undefined;
+        return;
+      }
       words.push({ text: part, chords: index === 0 ? pending : [] });
       pending = [];
     });
@@ -74,8 +81,14 @@ export function parseLine(text: string): Line {
   CHORD_RE.lastIndex = 0;
   while ((match = CHORD_RE.exec(text))) {
     pushText(text.slice(last, match.index));
-    const chord = match[1].trim();
-    if (chord) pending.push(chord);
+    const raw = match[1].trim();
+    const bar = normalizeBarSymbol(raw);
+    if (bar) {
+      if (words.length > 0) words[words.length - 1].barAfter = bar;
+      else leadingBar = bar;
+    } else if (raw) {
+      pending.push(raw);
+    }
     last = CHORD_RE.lastIndex;
   }
   pushText(text.slice(last));
@@ -85,7 +98,11 @@ export function parseLine(text: string): Line {
 
 export function serializeLine(line: Line): string {
   return line.words
-    .map((word) => word.chords.map((chord) => `[${chord}]`).join('') + word.text)
+    .map((word) => {
+      const before = word.barBefore ? `[${word.barBefore}]` : '';
+      const after = word.barAfter ? `[${word.barAfter}]` : '';
+      return before + word.chords.map((chord) => `[${chord}]`).join('') + word.text + after;
+    })
     .join(' ');
 }
 
@@ -95,7 +112,7 @@ export function bracketChords(text: string): string[] {
   let match: RegExpExecArray | null;
   while ((match = re.exec(text))) {
     const chord = match[1].trim();
-    if (chord) chords.push(chord);
+    if (chord && !isBarSymbol(chord)) chords.push(chord);
   }
   return chords;
 }

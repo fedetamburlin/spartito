@@ -137,6 +137,20 @@
   break-inside: avoid;
 }
 
+.bar {
+  display: inline-block;
+  width: 0;
+  height: calc(var(--chord-pt) * 1.15);
+  border-left: 1px solid var(--comment-color, #666666);
+  vertical-align: top;
+  margin: 0 0.12em;
+}
+
+.grid-bar {
+  height: calc(var(--chord-pt) * 1.15);
+  margin: 0 0.35em;
+}
+
 .pair {
   display: inline-block;
   text-align: left;

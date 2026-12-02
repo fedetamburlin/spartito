@@ -4,7 +4,8 @@ const IT_ROOT = /^(?:DO|RE|MI|FA|SOL|LA|SI)[#b]?/;
 const BASS = /^(?:[A-G][#b]?|DO|RE|MI|FA|SOL|LA|SI|do|re|mi|fa|sol|la|si)(?:[#b])?$|^\d+$/;
 const NO_CHORD = /^(?:N\.?C\.?|N\/C)$/i;
 const SEPARATOR =
-  /^(?:\|+|\|?[:.]\|?|:|%|x\d+|\d+x|[（(]\s*\d+\s*[x×]\s*[)）]|\/|,|;|\.{2,}|–|—|-)$/i;
+  /^(?:\|+|\|?[:.]\|?|:|%|x\d+|\d+x|[（(]\s*\d+\s*[x×]\s*[)）]|\/|,|;|\.{2,}|\u2013|\u2014|-)$/i;
+const BAR_SYMBOLS = new Set(['|', '||', '|.', '|:', ':|', ':|:', ':||:']);
 
 export type ChordSystem = 'intl' | 'it';
 
@@ -51,8 +52,27 @@ export function isSeparatorToken(token: string): boolean {
   return SEPARATOR.test(token);
 }
 
+/**
+ * Bar markers live inside brackets, e.g. `[|]`, so they stay out of the
+ * lyrics and are not transposed. A leading `*` is accepted for compatibility
+ * with `[*|]`, the annotation form used by some ChordPro tools.
+ */
+export function normalizeBarSymbol(token: string): string | null {
+  const bare = token.trim().replace(/^\*/, '');
+  return BAR_SYMBOLS.has(bare) ? bare : null;
+}
+
+export function isBarSymbol(token: string): boolean {
+  return normalizeBarSymbol(token) !== null;
+}
+
 export interface ChordAt {
   chord: string;
+  col: number;
+}
+
+export interface BarAt {
+  symbol: string;
   col: number;
 }
 
@@ -73,15 +93,29 @@ export function chordLineTokens(line: string): ChordAt[] | null {
   return hasChord ? tokens : null;
 }
 
+export function chordLineBars(line: string): BarAt[] {
+  const bars: BarAt[] = [];
+  const re = /\S+/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(line))) {
+    const symbol = normalizeBarSymbol(match[0]);
+    if (symbol) bars.push({ symbol, col: match.index });
+  }
+  return bars;
+}
+
 interface Word {
   text: string;
   start: number;
   end: number;
   chords: string[];
+  barBefore?: string;
+  barAfter?: string;
 }
 
 export function mergeChordLine(chordLine: string, lyricLine: string): string {
   const chords = chordLineTokens(chordLine) ?? [];
+  const bars = chordLineBars(chordLine);
   const words: Word[] = [];
   const re = /\S+/g;
   let match: RegExpExecArray | null;
@@ -102,7 +136,24 @@ export function mergeChordLine(chordLine: string, lyricLine: string): string {
     words[target].chords.push(chord);
   }
 
+  for (const { symbol, col } of bars) {
+    let target = -1;
+    for (let index = 0; index < words.length; index += 1) {
+      if (words[index].end < col) target = index;
+      else break;
+    }
+    if (target === -1) {
+      words[0].barBefore = symbol;
+    } else {
+      words[target].barAfter = symbol;
+    }
+  }
+
   return words
-    .map((word) => word.chords.map((chord) => `[${chord}]`).join('') + word.text)
+    .map((word) => {
+      const before = word.barBefore ? `[${word.barBefore}]` : '';
+      const after = word.barAfter ? `[${word.barAfter}]` : '';
+      return before + word.chords.map((chord) => `[${chord}]`).join('') + word.text + after;
+    })
     .join(' ');
 }

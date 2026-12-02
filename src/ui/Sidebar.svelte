@@ -56,13 +56,13 @@
     }
     if (persistence === 'denied') {
       return {
-        text: 'Storage: best effort — back up',
+        text: 'Storage: best effort, back up',
         warning: true,
         title: 'The browser may clear this library when storage is low. Export a backup regularly.'
       };
     }
     return {
-      text: 'Storage: local only — back up',
+      text: 'Storage: local only, back up',
       warning: true,
       title:
         'This browser does not guarantee persistent storage. The library may be cleared when storage is low. Export a backup regularly.'

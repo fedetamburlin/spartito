@@ -140,7 +140,7 @@ export const DIRECTIVES: Directive[] = [
     group: 'song',
     label: 'Capo',
     syntax: ['{capo: 2}', '{capo: II}'],
-    description: 'Capo 0–12 (digits or Roman numerals), shown under the title',
+    description: 'Capo 0-12 (digits or Roman numerals), shown under the title',
     example: '{capo: II}',
     build: () => ({
       text: `{${CAPO_DIRECTIVE}: 2}`,
@@ -240,6 +240,12 @@ export const REFERENCE: ReferenceEntry[] = [
     syntax: '[C] [G] [Am]',
     description: 'Chord-only line (on a line of its own)',
     example: '[C] [G] [Am]'
+  },
+  {
+    id: 'bar',
+    syntax: '[|]',
+    description: 'Bar line on the chord row: [|], [||], [|:], [:|]',
+    example: '[F]At[|] [Dm7]last[|]'
   }
 ];
 

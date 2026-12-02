@@ -30,7 +30,7 @@ paste / .cho / PDF ──► importSong ──► canonical ChordPro ──► e
 
 ## Module map
 
-### `src/core` — pure logic (browser APIs only at the edges)
+### `src/core`: pure logic (browser APIs only at the edges)
 
 | Module                                  | Responsibility                                                   |
 | --------------------------------------- | ---------------------------------------------------------------- |
@@ -62,7 +62,7 @@ APIs (`db`, `bridge`, `theme`) are still isolated and testable with fakes.
 subfolders adds import churn without making the boundary clearer. Revisit
 when a domain grows past ~8 modules or the folder passes ~30 files.
 
-### `src/ui` — Svelte 5 components and measurement
+### `src/ui`: Svelte 5 components and measurement
 
 - `App.svelte` owns source, settings, library state and the MCP bridge.
 - `EditorPane.svelte` owns the CodeMirror instance and the two-way binding.
@@ -76,7 +76,7 @@ when a domain grows past ~8 modules or the folder passes ~30 files.
   Escape handling lives in the dialog, focus restore on close.
 - `styles/app.css` is the UI shell; `styles/paper.css` is the sheet and is the only CSS that affects the PDF.
 
-### `packages/mcp` — local MCP server
+### `packages/mcp`: local MCP server
 
 Node workspace with tools (`get_song`, `set_song`, `update_settings`,
 `export_pdf`), a WebSocket bridge on `127.0.0.1:7331`, stdio/HTTP transports

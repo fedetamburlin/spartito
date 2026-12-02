@@ -91,6 +91,34 @@ describe('parseChordPro', () => {
     expect(roundtripped).toEqual(doc);
   });
 
+  it('keeps bar markers on the chord row and out of the lyrics', () => {
+    const doc = parseChordPro('[F]At[|] [Dm7]last[|]\n');
+    const section = doc.blocks[0] as Section;
+    const line = section.items[0];
+    if (line.kind !== 'line') throw new Error('line expected');
+    expect(line.words).toEqual([
+      { text: 'At', chords: ['F'], barAfter: '|' },
+      { text: 'last', chords: ['Dm7'], barAfter: '|' }
+    ]);
+    expect(serializeChordPro(doc)).toBe('[F]At[|] [Dm7]last[|]\n');
+  });
+
+  it('accepts repeat bar symbols and the annotation form', () => {
+    const doc = parseChordPro('[F]At[|:] [Dm7]last[:|] [Gm7]end[*|]\n');
+    const section = doc.blocks[0] as Section;
+    const line = section.items[0];
+    if (line.kind !== 'line') throw new Error('line expected');
+    expect(line.words.map((word) => word.barAfter)).toEqual(['|:', ':|', '|']);
+  });
+
+  it('does not treat bar markers as chords', () => {
+    const doc = parseChordPro('[F]At[|] [Dm7]last[|]\n');
+    const section = doc.blocks[0] as Section;
+    const line = section.items[0];
+    if (line.kind !== 'line') throw new Error('line expected');
+    expect(line.words.flatMap((word) => word.chords)).toEqual(['F', 'Dm7']);
+  });
+
   it('keeps tab content literal', () => {
     const doc = parseChordPro(loadFixture('tab.cho'));
     const section = doc.blocks[0] as Section;

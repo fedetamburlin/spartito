@@ -512,7 +512,7 @@
   </header>
   {#if libraryError}
     <div class="app-notice" role="alert">
-      Library unavailable — songs won't be saved. Check browser storage permissions.
+      Library unavailable. Songs won't be saved. Check browser storage permissions.
     </div>
   {/if}
   {#if notice}

@@ -1,4 +1,4 @@
-# ADR 0002 — Semantic E2E, no visual baselines
+# ADR 0002: Semantic E2E, no visual baselines
 
 ## Context
 

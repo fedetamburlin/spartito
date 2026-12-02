@@ -61,6 +61,11 @@ describe('chord grammar', () => {
       'il [LAm6]ricordo di una [SI7][MIm]estate'
     );
   });
+
+  it('keeps bar markers when merging chords into lyrics', () => {
+    expect(mergeChordLine('F | Dm7 |', 'At last')).toBe('[F]At[|] [Dm7]last[|]');
+    expect(mergeChordLine('Gm7 | C7 |', 'My love')).toBe('[Gm7]My[|] [C7]love[|]');
+  });
 });
 
 describe('importSong', () => {
@@ -78,6 +83,17 @@ describe('importSong', () => {
     expect(result.chordpro).toContain('[Em]Today');
     expect(result.chordpro).not.toContain('[ch]');
     expect(result.chordpro).not.toContain('[tab]');
+  });
+
+  it('converts chords over lyrics with bars into inline bar markers', () => {
+    const result = importSong(['{title: T}', 'F | Dm7 |', 'At last'].join('\n'));
+    expect(result.chordpro).toContain('[F]At[|] [Dm7]last[|]');
+  });
+
+  it('keeps bars in instrumental chord lines', () => {
+    const result = importSong(['{title: T}', 'F | Dm7 |'].join('\n'));
+    expect(result.chordpro).toContain('{start_of_grid}');
+    expect(result.chordpro).toContain('F | Dm7 |');
   });
 
   it('reads Song/Artist metadata from the pasted page', () => {
@@ -224,7 +240,8 @@ describe('importSong', () => {
 
   it('treats bracketed annotations as comments', () => {
     const result = importSong(loadFixture('import-annotations.txt'));
-    expect(result.chordpro).toContain('[G] [D] [Am7]');
+    expect(result.chordpro).toContain('{start_of_grid}');
+    expect(result.chordpro).toContain('| G D | Am7 |');
     expect(result.chordpro).toContain('{comment: (instrumental)}');
     expect(result.chordpro).toContain('{comment: (quick fade)}');
     expect(result.chordpro).not.toContain('[Am7](instrumental)');

@@ -70,7 +70,12 @@ const referenceExpected: Record<string, (doc: SongDocument) => void> = {
     if (item.kind === 'line') expect(item.words).toEqual([{ text: 'word', chords: ['C', 'G'] }]);
   },
   italian: (doc) => expect(items(doc)[0]).toEqual({ kind: 'grid', chords: ['Do', 'Lam', 'Sol'] }),
-  chordline: (doc) => expect(items(doc)[0]).toEqual({ kind: 'grid', chords: ['C', 'G', 'Am'] })
+  chordline: (doc) => expect(items(doc)[0]).toEqual({ kind: 'grid', chords: ['C', 'G', 'Am'] }),
+  bar: (doc) => {
+    const item = items(doc)[0];
+    expect(item.kind).toBe('line');
+    if (item.kind === 'line') expect(item.words.map((word) => word.barAfter)).toEqual(['|', '|']);
+  }
 };
 
 const REMOVED_ALIASES = [

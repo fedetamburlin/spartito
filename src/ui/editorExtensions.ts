@@ -15,6 +15,7 @@ import { scanChordProLine, type HighlightKind } from '../core/highlight';
 
 const MARKS: Record<HighlightKind, Decoration> = {
   chord: Decoration.mark({ class: 'cm-chord' }),
+  bar: Decoration.mark({ class: 'cm-bar' }),
   directive: Decoration.mark({ class: 'cm-directive' }),
   comment: Decoration.mark({ class: 'cm-comment' })
 };

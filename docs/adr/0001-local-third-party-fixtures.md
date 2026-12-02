@@ -1,4 +1,4 @@
-# ADR 0001 — Third-party fixtures stay local
+# ADR 0001: Third-party fixtures stay local
 
 ## Context
 

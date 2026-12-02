@@ -48,8 +48,7 @@
   >
     <h2 id="restore-title">Restore library</h2>
     <p class="hint">
-      <strong>{filename}</strong>
-      — {songCount} song{songCount === 1 ? '' : 's'}, exported {exported}.
+      <strong>{filename}</strong>, {songCount} song{songCount === 1 ? '' : 's'}, exported {exported}.
     </p>
     <p class="hint">
       <strong>Merge</strong> keeps the current songs and adds the missing ones.

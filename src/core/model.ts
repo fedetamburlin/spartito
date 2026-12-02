@@ -1,6 +1,10 @@
 export interface Word {
   text: string;
   chords: string[];
+  /** Bar line drawn before this word, e.g. `[|]`. */
+  barBefore?: string;
+  /** Bar line drawn after this word, e.g. `[|]`. */
+  barAfter?: string;
 }
 
 export interface Line {

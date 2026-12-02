@@ -1,6 +1,6 @@
 import importDefaults from '../../config/import.json';
 import { parseCapoValue } from './chordpro';
-import { chordLineTokens, isChordToken, mergeChordLine } from './chords';
+import { chordLineBars, chordLineTokens, isChordToken, mergeChordLine } from './chords';
 import { BLOCK_DIRECTIVES } from './directives';
 
 const SECTION_MAP = importDefaults.sections as Record<string, 'verse' | 'chorus' | 'bridge'>;
@@ -156,13 +156,13 @@ function titleFromMarker(line: string): string | null {
   // UG often decorates the marker: "Hotel California chords *",
   // "Song (Chords)" or "Song Chords -". Strip the trailing decoration
   // before looking for the marker, then clean what remains of the title.
-  const clean = line.replace(/[\s*·•|:;\-–—)\]]+$/g, '');
+  const clean = line.replace(/[\s*·•|:;\-\u2013\u2014)\]]+$/g, '');
   const lower = clean.toLowerCase();
   for (const marker of TITLE_MARKERS) {
     if (lower.endsWith(marker) && clean.length > marker.length) {
       const title = clean
         .slice(0, clean.length - marker.length)
-        .replace(/[\s\-–—|*·•:;(]+$/, '')
+        .replace(/[\s\-\u2013\u2014|*·•:;(]+$/, '')
         .trim();
       return title || null;
     }
@@ -178,7 +178,7 @@ function isYearLine(line: string): boolean {
 function artistFromYearLine(line: string): string | null {
   const match = /^(.+?)\s+(?:19|20)\d{2}\b\s*\(/.exec(line);
   if (!match) return null;
-  const artist = match[1].replace(/[\s\-–—|*·•:;]+$/, '').trim();
+  const artist = match[1].replace(/[\s\-\u2013\u2014|*·•:;]+$/, '').trim();
   return artist || null;
 }
 
@@ -211,6 +211,7 @@ export function importSong(raw: string): ImportResult {
   let subtitleFound = false;
   let bodyStarted = false;
   let inTab = false;
+  let inGrid = false;
 
   const beginBody = () => {
     if (bodyStarted) return;
@@ -233,6 +234,16 @@ export function importSong(raw: string): ImportResult {
       if (/^\{\s*(?:end_of_tab|eot)\s*\}$/i.test(trimmed)) {
         out.push(trimmed);
         inTab = false;
+      } else {
+        out.push(rawLine);
+      }
+      continue;
+    }
+
+    if (inGrid) {
+      if (/^\{\s*(?:end_of_grid|eog)\s*\}$/i.test(trimmed)) {
+        out.push(trimmed);
+        inGrid = false;
       } else {
         out.push(rawLine);
       }
@@ -309,6 +320,7 @@ export function importSong(raw: string): ImportResult {
       out.push(trimmed);
       const directiveName = /^\{\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(trimmed)?.[1].toLowerCase();
       if (directiveName === BLOCK_DIRECTIVES.tab.start) inTab = true;
+      if (directiveName === BLOCK_DIRECTIVES.grid.start) inGrid = true;
       continue;
     }
 
@@ -382,6 +394,11 @@ export function importSong(raw: string): ImportResult {
         out.push(mergeChordLine(plain ?? rawLine, nextRaw));
         stats.merged += 1;
         i += 1;
+      } else if (chordLineBars(plain ?? rawLine).length > 0) {
+        out.push(`{${BLOCK_DIRECTIVES.grid.start}}`);
+        out.push((plain ?? rawLine).replace(/\[([^\]]*)\]/g, '$1').trim());
+        out.push(`{${BLOCK_DIRECTIVES.grid.end}}`);
+        stats.grids += 1;
       } else {
         out.push(chords.map(({ chord }) => `[${chord}]`).join(' '));
         stats.grids += 1;

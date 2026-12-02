@@ -30,8 +30,8 @@ should keep a backup.
 **Backup** (sidebar) downloads a versioned JSON file with every song, its
 layout settings and the active song. **Restore** can:
 
-- **Merge** — keep the current library and add only songs that are missing.
-- **Replace** — delete the current library first, then restore the backup.
+- **Merge**: keep the current library and add only songs that are missing.
+- **Replace**: delete the current library first, then restore the backup.
 
 The backup format is versioned and will stay readable across 1.x releases.
 Backups do not include the theme or other browser preferences.

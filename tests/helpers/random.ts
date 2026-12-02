@@ -40,7 +40,11 @@ function pick<T>(random: () => number, values: T[]): T {
 function lyricLine(random: () => number): string {
   const words = Array.from({ length: 3 + Math.floor(random() * 4) }, () => pick(random, WORDS));
   return words
-    .map((word) => (random() < 0.45 ? `[${pick(random, CHORDS)}]${word}` : word))
+    .map((word) => {
+      const chord = random() < 0.45 ? `[${pick(random, CHORDS)}]` : '';
+      const bar = random() < 0.15 ? '[|]' : '';
+      return `${chord}${word}${bar}`;
+    })
     .join(' ');
 }
 

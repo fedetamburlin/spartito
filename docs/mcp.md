@@ -77,17 +77,17 @@ Streamable HTTP endpoint at `http://127.0.0.1:7331/mcp`.
 
 ## Troubleshooting
 
-- **Red dot or connection refused** — the app is not open, the MCP server is not
+- **Red dot or connection refused**: the app is not open, the MCP server is not
   running, or another process owns the bridge port.
-- **`spawn node ENOENT` / server failed to start** — Node is not on the PATH of
+- **`spawn node ENOENT` / server failed to start**: Node is not on the PATH of
   the client process. Start the client from a shell where `node` is available,
   or point `command` at an absolute Node path.
-- **Chrome not found** — install Chrome/Chromium or set `SPARTITO_CHROME_PATH`.
-- **Safari** — Safari blocks `ws://localhost` from an HTTPS page. Run the app
+- **Chrome not found**: install Chrome/Chromium or set `SPARTITO_CHROME_PATH`.
+- **Safari**: Safari blocks `ws://localhost` from an HTTPS page. Run the app
   locally when using MCP.
-- **Local network prompt** — Chrome/Edge may ask for local network access the
+- **Local network prompt**: Chrome/Edge may ask for local network access the
   first time; allow it.
-- **Client shows no tools** — rebuild (`npm run mcp:build`) and restart the
+- **Client shows no tools**: rebuild (`npm run mcp:build`) and restart the
   client.
 
 The bridge binds to `127.0.0.1` and accepts connections only from local origins

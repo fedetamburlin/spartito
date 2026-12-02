@@ -16,7 +16,7 @@ test.describe('library fallback', () => {
 
     const notice = page.locator('.app-notice');
     await expect(notice).toBeVisible({ timeout: 10_000 });
-    await expect(notice).toContainText("songs won't be saved");
+    await expect(notice).toContainText("Songs won't be saved");
     await expect(page.locator('.cm-editor')).toBeVisible();
     await expect(page.locator('.page')).toContainText('The Road Back Home');
   });
