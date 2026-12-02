@@ -1,4 +1,3 @@
-import '../compat';
 import {
   createServer as createHttpServer,
   type IncomingMessage,

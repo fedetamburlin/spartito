@@ -1,4 +1,3 @@
-import './compat';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { AppBridge } from './deps';
 import { registerLiveTools, type LiveToolOptions } from './tools/live';

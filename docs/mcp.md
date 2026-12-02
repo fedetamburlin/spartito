@@ -10,14 +10,17 @@ return an explanatory error.
 
 ## Tools
 
-| Tool              | What it does                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| `get_song`        | Returns the open song's ChordPro source, parsed document and layout settings.               |
-| `set_song`        | Replaces the editor source.                                                                 |
-| `update_settings` | Updates font, text size, columns, margins, colours and transposition.                       |
-| `export_pdf`      | Renders the open song with headless Chrome and writes an A4 PDF (default `out/<song>.pdf`). |
+| Tool          | What it does                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `get_song`    | Returns id, title, ChordPro source, layout settings and revision. Optionally includes the parsed document. |
+| `update_song` | Updates the source and/or layout settings. Accepts `expectedRevision` to avoid overwriting newer edits.    |
+| `list_songs`  | Lists the songs in the library with id, title and update time.                                             |
+| `open_song`   | Opens a library song in the app and returns its state.                                                     |
+| `export_pdf`  | Renders the open song with headless Chrome and writes an A4 PDF (default `out/<song>.pdf`).                |
 
 ## Setup
+
+Requirements: Node.js 22.12 or newer.
 
 ```bash
 npm ci
@@ -40,11 +43,15 @@ contains this entry in `opencode.json`:
 }
 ```
 
-Restart the client after building or changing the MCP server: MCP servers load
-at startup.
+After rebuilding the MCP server, run `/reload` in opencode so it starts the new
+process. Config changes are picked up without restarting the client.
 
 Then open Spartito and click **MCP** in the toolbar. The dot turns green when
 the browser bridge is connected.
+
+`get_song` and `open_song` return a revision hash. Pass it as
+`expectedRevision` to `update_song`; a mismatch is rejected with the current
+revision, so an agent can read again instead of overwriting a manual edit.
 
 ## PDF export
 
@@ -61,7 +68,7 @@ npm run preview -- --port 4173
 
 Then set `SPARTITO_APP_URL=http://localhost:4173` in the environment that
 launches the MCP server (for example in the `environment`/`env` section of your
-MCP client configuration) and restart the client.
+MCP client configuration) and run `/reload` in opencode.
 
 Environment variables:
 
@@ -87,8 +94,8 @@ Streamable HTTP endpoint at `http://127.0.0.1:7331/mcp`.
   locally when using MCP.
 - **Local network prompt**: Chrome/Edge may ask for local network access the
   first time; allow it.
-- **Client shows no tools**: rebuild (`npm run mcp:build`) and restart the
-  client.
+- **Client shows no tools**: rebuild (`npm run mcp:build`) and run `/reload` in
+  opencode.
 
 The bridge binds to `127.0.0.1` and accepts connections only from local origins
 or the configured `SPARTITO_APP_URL` origin.

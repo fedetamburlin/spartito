@@ -2,15 +2,29 @@ import type { SongSettings } from './settings';
 
 export type BridgeStatus = 'disconnected' | 'connecting' | 'connected' | 'failed';
 
+export interface BridgeSongSummary {
+  id: string;
+  title: string;
+  updatedAt: number;
+}
+
 export interface BridgeState {
+  id: string;
+  title: string;
   source: string;
   settings: SongSettings;
 }
 
+export interface BridgeSongPatch {
+  source?: string;
+  settings?: Partial<SongSettings>;
+}
+
 export interface BridgeHandlers {
   getState(): BridgeState;
-  setSource(source: string): void;
-  updateSettings(patch: Partial<SongSettings>): SongSettings;
+  updateSong(patch: BridgeSongPatch): BridgeState;
+  listSongs(): BridgeSongSummary[];
+  openSong(id: string): BridgeState;
 }
 
 export const DEFAULT_BRIDGE_URL = 'ws://127.0.0.1:7331/bridge';
@@ -36,15 +50,24 @@ export function createBridge(handlers: BridgeHandlers, url: string = DEFAULT_BRI
 
   function handleRequest(id: string, method: string, params: unknown): void {
     try {
-      const values = (params ?? {}) as { source?: string; patch?: Partial<SongSettings> };
+      const values = (params ?? {}) as {
+        source?: string;
+        settings?: Partial<SongSettings>;
+        id?: string;
+      };
       if (method === 'get_state') {
         respond(id, true, handlers.getState());
-      } else if (method === 'set_source' && typeof values.source === 'string') {
-        handlers.setSource(values.source);
-        respond(id, true, {});
-      } else if (method === 'update_settings') {
-        const settings = handlers.updateSettings(values.patch ?? {});
-        respond(id, true, { settings });
+      } else if (method === 'update_song') {
+        respond(
+          id,
+          true,
+          handlers.updateSong({ source: values.source, settings: values.settings })
+        );
+      } else if (method === 'list_songs') {
+        respond(id, true, handlers.listSongs());
+      } else if (method === 'open_song') {
+        if (typeof values.id !== 'string') throw new Error('open_song requires a song id');
+        respond(id, true, handlers.openSong(values.id));
       } else {
         respond(id, false, undefined, `Unknown method: ${method}`);
       }

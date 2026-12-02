@@ -78,8 +78,8 @@ when a domain grows past ~8 modules or the folder passes ~30 files.
 
 ### `packages/mcp`: local MCP server
 
-Node workspace with tools (`get_song`, `set_song`, `update_settings`,
-`export_pdf`), a WebSocket bridge on `127.0.0.1:7331`, stdio/HTTP transports
+Node workspace with tools (`get_song`, `update_song`, `list_songs`,
+`open_song`, `export_pdf`), a WebSocket bridge on `127.0.0.1:7331`, stdio/HTTP transports
 and a headless-Chrome PDF renderer. It shares the wire protocol with
 `src/core/bridge.ts` but no app code.
 

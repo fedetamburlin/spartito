@@ -10,6 +10,8 @@ import { startHttp } from '../src/transports/http';
 class FakeBridge implements AppBridge {
   constructor(
     private state: AppState = {
+      id: 'song-http',
+      title: 'Http Song',
       source: '{title: Http Song}\n[G]Hi\n',
       settings: sanitizeSettings()
     }
@@ -23,14 +25,27 @@ class FakeBridge implements AppBridge {
     return this.state;
   }
 
-  async setSource(source: string): Promise<void> {
-    this.state = { ...this.state, source };
+  async updateSong(patch: {
+    source?: string;
+    settings?: Partial<SongSettings>;
+  }): Promise<AppState> {
+    this.state = {
+      ...this.state,
+      source: patch.source ?? this.state.source,
+      settings: patch.settings
+        ? sanitizeSettings({ ...this.state.settings, ...patch.settings })
+        : this.state.settings
+    };
+    return this.state;
   }
 
-  async updateSettings(patch: Partial<SongSettings>): Promise<SongSettings> {
-    const settings = sanitizeSettings({ ...this.state.settings, ...patch });
-    this.state = { ...this.state, settings };
-    return settings;
+  async listSongs() {
+    return [{ id: this.state.id, title: this.state.title, updatedAt: 1 }];
+  }
+
+  async openSong(id: string): Promise<AppState> {
+    if (id !== this.state.id) throw new Error(`Song not found: ${id}`);
+    return this.state;
   }
 }
 
@@ -105,9 +120,12 @@ describe('streamable http transport', () => {
     await client.connect(transport);
 
     const tools = await client.listTools();
-    expect(tools.tools).toHaveLength(4);
+    expect(tools.tools).toHaveLength(5);
 
-    const result = await client.callTool({ name: 'get_song', arguments: {} });
+    const result = await client.callTool({
+      name: 'get_song',
+      arguments: { includeDocument: true }
+    });
     const content = result.content as Array<{ text: string }>;
     const payload = JSON.parse(content[0].text);
     expect(payload.document.title).toBe('Http Song');

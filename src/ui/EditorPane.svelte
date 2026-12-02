@@ -35,7 +35,7 @@
     };
   });
 
-  // Sync external updates (song switch, import, MCP set_song) into the
+  // Sync external updates (song switch, import, MCP update_song) into the
   // editor: a whole-document difference means the change came from outside,
   // so the state is rebuilt and the undo history does not cross songs.
   $effect(() => {

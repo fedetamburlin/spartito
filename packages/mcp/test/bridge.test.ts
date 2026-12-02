@@ -75,31 +75,59 @@ describe('websocket bridge', () => {
     app.send(JSON.stringify({ type: 'hello', app: 'spartito-web', version: 1 }));
     await waitFor(() => messages.some((message) => message.type === 'welcome'));
 
-    app.send(JSON.stringify({ type: 'state', source: '{title: A}\n', settings: {} }));
+    const settings = sanitizeSettings();
+    app.send(
+      JSON.stringify({ type: 'state', id: 'song-a', title: 'A', source: '{title: A}\n', settings })
+    );
     await waitFor(() => bridge.isConnected());
     expect(bridge.getState().source).toBe('{title: A}\n');
+    expect(bridge.getState().id).toBe('song-a');
 
-    const setPromise = bridge.setSource('{title: B}\n');
-    await waitFor(() => messages.some((message) => message.method === 'set_source'));
-    const setRequest = messages.find((message) => message.method === 'set_source');
-    app.send(JSON.stringify({ type: 'response', id: setRequest?.id, ok: true, result: {} }));
-    await setPromise;
-    expect(bridge.getState().source).toBe('{title: B}\n');
-
-    const updatePromise = bridge.updateSettings({ columns: 2 });
-    await waitFor(() => messages.some((message) => message.method === 'update_settings'));
-    const updateRequest = messages.find((message) => message.method === 'update_settings');
+    const updatePromise = bridge.updateSong({ source: '{title: B}\n' });
+    await waitFor(() => messages.some((message) => message.method === 'update_song'));
+    const updateRequest = messages.find((message) => message.method === 'update_song');
     app.send(
       JSON.stringify({
         type: 'response',
         id: updateRequest?.id,
         ok: true,
-        result: { settings: sanitizeSettings({ columns: 2 }) }
+        result: {
+          id: 'song-a',
+          title: 'B',
+          source: '{title: B}\n',
+          settings
+        }
       })
     );
-    const settings = await updatePromise;
-    expect(settings.columns).toBe(2);
-    expect(bridge.getState().settings.columns).toBe(2);
+    const updated = await updatePromise;
+    expect(updated.source).toBe('{title: B}\n');
+    expect(bridge.getState().source).toBe('{title: B}\n');
+
+    const listPromise = bridge.listSongs();
+    await waitFor(() => messages.some((message) => message.method === 'list_songs'));
+    const listRequest = messages.find((message) => message.method === 'list_songs');
+    app.send(
+      JSON.stringify({
+        type: 'response',
+        id: listRequest?.id,
+        ok: true,
+        result: [{ id: 'song-a', title: 'B', updatedAt: 1 }]
+      })
+    );
+    expect(await listPromise).toEqual([{ id: 'song-a', title: 'B', updatedAt: 1 }]);
+
+    const openPromise = bridge.openSong('song-a');
+    await waitFor(() => messages.some((message) => message.method === 'open_song'));
+    const openRequest = messages.find((message) => message.method === 'open_song');
+    app.send(
+      JSON.stringify({
+        type: 'response',
+        id: openRequest?.id,
+        ok: true,
+        result: { id: 'song-a', title: 'B', source: '{title: B}\n', settings }
+      })
+    );
+    expect((await openPromise).id).toBe('song-a');
 
     app.close();
     await waitFor(() => !bridge.isConnected());

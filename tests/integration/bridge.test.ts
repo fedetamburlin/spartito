@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createBridge, type BridgeHandlers } from '../../src/core/bridge';
-import { defaultSettings, type SongSettings } from '../../src/core/settings';
+import {
+  createBridge,
+  type BridgeHandlers,
+  type BridgeSongPatch,
+  type BridgeState
+} from '../../src/core/bridge';
+import { defaultSettings } from '../../src/core/settings';
 
 /**
  * The bridge only talks to the browser WebSocket API, so a small fake is
@@ -54,23 +59,31 @@ class FakeWebSocket {
 interface Harness {
   bridge: ReturnType<typeof createBridge>;
   socket: () => FakeWebSocket;
-  state: { source: string; settings: SongSettings };
-  calls: { setSource: string[]; updateSettings: Partial<SongSettings>[] };
+  state: BridgeState;
+  calls: { updateSong: BridgeSongPatch[]; openSong: string[] };
 }
 
 function setup(overrides: Partial<BridgeHandlers> = {}): Harness {
-  const state = { source: '{title: Test}\n[Am]hello', settings: defaultSettings() };
-  const calls = { setSource: [] as string[], updateSettings: [] as Partial<SongSettings>[] };
+  const state: BridgeState = {
+    id: 'song-1',
+    title: 'Test',
+    source: '{title: Test}\n[Am]hello',
+    settings: defaultSettings()
+  };
+  const calls = { updateSong: [] as BridgeSongPatch[], openSong: [] as string[] };
   const handlers: BridgeHandlers = {
     getState: () => state,
-    setSource: (source) => {
-      calls.setSource.push(source);
-      state.source = source;
+    updateSong: (patch) => {
+      calls.updateSong.push(patch);
+      if (patch.source !== undefined) state.source = patch.source;
+      if (patch.settings) state.settings = { ...state.settings, ...patch.settings };
+      return state;
     },
-    updateSettings: (patch) => {
-      calls.updateSettings.push(patch);
-      state.settings = { ...state.settings, ...patch };
-      return state.settings;
+    listSongs: () => [{ id: state.id, title: state.title, updatedAt: 1 }],
+    openSong: (id) => {
+      calls.openSong.push(id);
+      if (id !== state.id) throw new Error(`Song not found: ${id}`);
+      return state;
     },
     ...overrides
   };
@@ -173,38 +186,52 @@ describe('bridge protocol', () => {
     });
   });
 
-  it('applies set_source and acknowledges it', () => {
-    const { bridge, socket, calls } = setup();
-    bridge.connect();
-    socket().open();
-    socket().message({
-      type: 'request',
-      id: 'r2',
-      method: 'set_source',
-      params: { source: '[C]new' }
-    });
-
-    expect(calls.setSource).toEqual(['[C]new']);
-    expect(socket().sentJson().at(-1)).toMatchObject({ type: 'response', id: 'r2', ok: true });
-  });
-
-  it('applies update_settings and returns the sanitized settings', () => {
+  it('applies update_song and returns the updated state', () => {
     const { bridge, socket, calls, state } = setup();
     bridge.connect();
     socket().open();
     socket().message({
       type: 'request',
-      id: 'r3',
-      method: 'update_settings',
-      params: { patch: { textPt: 13 } }
+      id: 'r2',
+      method: 'update_song',
+      params: { source: '[C]new', settings: { textPt: 13 } }
     });
 
-    expect(calls.updateSettings).toEqual([{ textPt: 13 }]);
+    expect(calls.updateSong).toEqual([{ source: '[C]new', settings: { textPt: 13 } }]);
+    expect(state.source).toBe('[C]new');
+    expect(state.settings.textPt).toBe(13);
+    expect(socket().sentJson().at(-1)).toMatchObject({
+      type: 'response',
+      id: 'r2',
+      ok: true,
+      result: { id: 'song-1', source: '[C]new' }
+    });
+  });
+
+  it('lists and opens library songs', () => {
+    const { bridge, socket, calls } = setup();
+    bridge.connect();
+    socket().open();
+    socket().message({ type: 'request', id: 'r3', method: 'list_songs' });
     expect(socket().sentJson().at(-1)).toMatchObject({
       type: 'response',
       id: 'r3',
       ok: true,
-      result: { settings: state.settings }
+      result: [{ id: 'song-1', title: 'Test', updatedAt: 1 }]
+    });
+
+    socket().message({
+      type: 'request',
+      id: 'r4',
+      method: 'open_song',
+      params: { id: 'song-1' }
+    });
+    expect(calls.openSong).toEqual(['song-1']);
+    expect(socket().sentJson().at(-1)).toMatchObject({
+      type: 'response',
+      id: 'r4',
+      ok: true,
+      result: { id: 'song-1' }
     });
   });
 
@@ -224,19 +251,19 @@ describe('bridge protocol', () => {
 
   it('turns handler exceptions into error responses', () => {
     const { bridge, socket } = setup({
-      updateSettings: () => {
-        throw new Error('broken settings');
+      openSong: () => {
+        throw new Error('broken song');
       }
     });
     bridge.connect();
     socket().open();
-    socket().message({ type: 'request', id: 'r5', method: 'update_settings' });
+    socket().message({ type: 'request', id: 'r5', method: 'open_song', params: { id: 'x' } });
 
     expect(socket().sentJson().at(-1)).toMatchObject({
       type: 'response',
       id: 'r5',
       ok: false,
-      error: 'broken settings'
+      error: 'broken song'
     });
   });
 

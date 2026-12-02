@@ -9,7 +9,7 @@
     "spartito-mcp": "dist/index.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12"
   },
   "files": [
     "dist"
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "ws": "^8.23.0",
+    "ws": "^8.23.1",
     "zod": "^4.6.6"
   },
   "devDependencies": {

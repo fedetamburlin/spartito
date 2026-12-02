@@ -8,7 +8,13 @@
     type LibraryBackup,
     type RestoreMode
   } from './core/backup';
-  import { createBridge, type BridgeStatus } from './core/bridge';
+  import {
+    createBridge,
+    type BridgeSongPatch,
+    type BridgeSongSummary,
+    type BridgeState,
+    type BridgeStatus
+  } from './core/bridge';
   import {
     LIBRARY_OPEN_TIMEOUT_MS,
     openLibraryDb,
@@ -388,16 +394,41 @@
     songbookDraft = null;
   }
 
+  function bridgeState(): BridgeState {
+    return {
+      id: activeId,
+      title: songTitle(source),
+      source,
+      settings: { ...settings }
+    };
+  }
+
+  function bridgeSongs(): BridgeSongSummary[] {
+    return orderedSongs.map((song) => ({
+      id: song.id,
+      title: songTitle(song.source),
+      updatedAt: song.updatedAt
+    }));
+  }
+
+  function bridgeUpdateSong(patch: BridgeSongPatch): BridgeState {
+    if (patch.source !== undefined) source = patch.source;
+    if (patch.settings) settings = sanitizeSettings({ ...settings, ...patch.settings });
+    return bridgeState();
+  }
+
+  function bridgeOpenSong(id: string): BridgeState {
+    if (!songs.some((song) => song.id === id)) throw new Error(`Song not found: ${id}`);
+    if (id !== activeId) selectSong(id);
+    return bridgeState();
+  }
+
   let bridgeStatus = $state<BridgeStatus>('disconnected');
   const bridge = createBridge({
-    getState: () => ({ source, settings: { ...settings } }),
-    setSource: (value) => {
-      source = value;
-    },
-    updateSettings: (patch) => {
-      settings = sanitizeSettings({ ...settings, ...patch });
-      return { ...settings };
-    }
+    getState: bridgeState,
+    updateSong: bridgeUpdateSong,
+    listSongs: bridgeSongs,
+    openSong: bridgeOpenSong
   });
   bridge.onStatus((next) => (bridgeStatus = next));
 
@@ -499,7 +530,7 @@
   });
 
   $effect(() => {
-    bridge.sendState({ source, settings: { ...settings } });
+    bridge.sendState(bridgeState());
   });
 </script>
 

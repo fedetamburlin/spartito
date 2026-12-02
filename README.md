@@ -70,7 +70,7 @@ Spartito keeps the song on one A4 page. If even the minimum size does not fit, i
 
 ## MCP automation (optional)
 
-`packages/mcp` is a local MCP server that lets a client such as opencode read or edit the open song, change layout settings and export a PDF. It connects to the app through a localhost WebSocket bridge; song data is not sent to a server.
+`packages/mcp` is a local MCP server that lets a client such as opencode list and open songs, read or edit the open song, change layout settings and export a PDF. It connects to the app through a localhost WebSocket bridge; song data is not sent to a server.
 
 See [`docs/mcp.md`](docs/mcp.md) for setup, tools and troubleshooting.
 

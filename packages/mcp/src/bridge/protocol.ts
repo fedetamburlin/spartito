@@ -10,6 +10,8 @@ export interface HelloMessage {
 
 export interface StateMessage {
   type: 'state';
+  id: string;
+  title: string;
   source: string;
   settings: SongSettings;
 }

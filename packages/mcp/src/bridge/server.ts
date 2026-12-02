@@ -2,8 +2,14 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer } from 'ws';
-import { sanitizeSettings, type SongSettings } from '../../../../src/core/settings';
-import { APP_NOT_CONNECTED, type AppBridge, type AppState } from '../deps';
+import { sanitizeSettings } from '../../../../src/core/settings';
+import {
+  APP_NOT_CONNECTED,
+  type AppBridge,
+  type AppState,
+  type SongPatch,
+  type SongSummary
+} from '../deps';
 import { isAllowedOrigin } from '../transports/origin';
 import { PROTOCOL_VERSION, parseClientMessage, type ServerMessage } from './protocol';
 
@@ -71,7 +77,12 @@ export class BridgeServer implements AppBridge {
         }
         break;
       case 'state':
-        this.state = { source: message.source, settings: sanitizeSettings(message.settings) };
+        this.state = {
+          id: message.id,
+          title: message.title,
+          source: message.source,
+          settings: sanitizeSettings(message.settings)
+        };
         break;
       case 'response': {
         const pending = this.pending.get(message.id);
@@ -127,17 +138,20 @@ export class BridgeServer implements AppBridge {
     return this.state;
   }
 
-  async setSource(source: string): Promise<void> {
-    await this.request('set_source', { source });
-    if (this.state) this.state = { ...this.state, source };
+  async updateSong(patch: SongPatch): Promise<AppState> {
+    const result = (await this.request('update_song', patch)) as AppState;
+    this.state = { ...result, settings: sanitizeSettings(result.settings) };
+    return this.state;
   }
 
-  async updateSettings(patch: Partial<SongSettings>): Promise<SongSettings> {
-    const result = (await this.request('update_settings', { patch })) as
-      { settings?: SongSettings } | undefined;
-    const settings = sanitizeSettings(result?.settings ?? { ...this.state?.settings, ...patch });
-    if (this.state) this.state = { ...this.state, settings };
-    return settings;
+  async listSongs(): Promise<SongSummary[]> {
+    return (await this.request('list_songs')) as SongSummary[];
+  }
+
+  async openSong(id: string): Promise<AppState> {
+    const result = (await this.request('open_song', { id })) as AppState;
+    this.state = { ...result, settings: sanitizeSettings(result.settings) };
+    return this.state;
   }
 
   async close(): Promise<void> {
