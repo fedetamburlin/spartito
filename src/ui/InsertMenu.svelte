@@ -63,8 +63,10 @@
               type="button"
               role="menuitem"
               title={directive.description}
-              onclick={() => choose(directive.id)}>{directive.label}</button
+              onclick={() => choose(directive.id)}
             >
+              {directive.label}
+            </button>
           {/each}
         </div>
       {/each}

@@ -179,16 +179,16 @@
 
 <header class="app-toolbar">
   <div class="toolbar-group">
-    <label
-      >Font
+    <label>
+      Font
       <select value={settings.fontId} onchange={setFont}>
         {#each config.typography.fonts as font (font.id)}
           <option value={font.id}>{font.family}</option>
         {/each}
       </select>
     </label>
-    <label
-      >Text
+    <label>
+      Text
       <input
         type="number"
         min={config.layout.textPtMin}
@@ -199,16 +199,16 @@
         onchange={setTextPt}
       /> pt
     </label>
-    <label
-      >Columns
+    <label>
+      Columns
       <select value={columnValue} onchange={setColumns}>
         <option value="auto">auto</option>
         <option value="1">1</option>
         <option value="2">2</option>
       </select>
     </label>
-    <label
-      >Margins
+    <label>
+      Margins
       <input
         type="number"
         min={config.page.marginsMinMm}
@@ -218,54 +218,59 @@
         onchange={setMargins}
       /> mm
     </label>
-    <label
-      >Transpose
+    <label>
+      Transpose
       <span class="stepper">
         <button
           type="button"
           title="One semitone down"
           disabled={settings.transpose <= TRANSPOSE_MIN}
-          onclick={() => (settings = withTranspose(settings, -1))}>−</button
+          onclick={() => (settings = withTranspose(settings, -1))}
         >
+          −
+        </button>
         <button
           type="button"
           class="stepper-value"
           title="Reset transposition"
           disabled={settings.transpose === 0}
           onclick={() => (settings = sanitizeSettings({ ...settings, transpose: 0 }))}
-          >{settings.transpose > 0 ? `+${settings.transpose}` : settings.transpose}</button
         >
+          {settings.transpose > 0 ? `+${settings.transpose}` : settings.transpose}
+        </button>
         <button
           type="button"
           title="One semitone up"
           disabled={settings.transpose >= TRANSPOSE_MAX}
-          onclick={() => (settings = withTranspose(settings, 1))}>+</button
+          onclick={() => (settings = withTranspose(settings, 1))}
         >
+          +
+        </button>
       </span>
     </label>
   </div>
   <div class="toolbar-group">
-    <label
-      >Chords <input
+    <label>
+      Chords <input
         type="color"
         value={settings.chordColor}
         oninput={(event) => setColor('chordColor', event)}
-      /></label
-    >
-    <label
-      >Text <input
+      />
+    </label>
+    <label>
+      Text <input
         type="color"
         value={settings.textColor}
         oninput={(event) => setColor('textColor', event)}
-      /></label
-    >
-    <label
-      >Comments <input
+      />
+    </label>
+    <label>
+      Comments <input
         type="color"
         value={settings.commentColor}
         oninput={(event) => setColor('commentColor', event)}
-      /></label
-    >
+      />
+    </label>
   </div>
   <div class="toolbar-group">
     <button
@@ -300,14 +305,16 @@
   </div>
   <div class="toolbar-group toolbar-actions">
     <div class="toolbar-import">
-      <button class="btn-import" title="Paste chords copied from a site" onclick={openPaste}
-        >From text</button
-      >
+      <button class="btn-import" title="Paste chords copied from a site" onclick={openPaste}>
+        From text
+      </button>
       <button
         class="btn-import"
         title="Import a .cho, .crd, .json or text PDF file"
-        onclick={() => fileInput?.click()}>From file</button
+        onclick={() => fileInput?.click()}
       >
+        From file
+      </button>
     </div>
     <div class="toolbar-mcp">
       <button
@@ -317,27 +324,35 @@
         class:failed={bridgeStatus === 'failed'}
         title={bridgeTitle}
         aria-label={bridgeAria}
-        onclick={onToggleBridge}>MCP</button
+        onclick={onToggleBridge}
       >
+        MCP
+      </button>
     </div>
     <div class="toolbar-export">
       <button
         class="btn-export"
         title="Download the song as a .cho (ChordPro) file"
-        onclick={exportCho}>Export chords</button
+        onclick={exportCho}
       >
+        Export chords
+      </button>
       <button
         class="primary"
         data-print-trigger
         title="Save as PDF · default margins · headers off"
-        onclick={onPrint}>Print PDF</button
+        onclick={onPrint}
       >
+        Print PDF
+      </button>
       {#if onSongbook}
         <button
           class="primary"
           title="Pick songs from the library and export them as one PDF"
-          onclick={onSongbook}>Songbook</button
+          onclick={onSongbook}
         >
+          Songbook
+        </button>
       {/if}
     </div>
     <input
