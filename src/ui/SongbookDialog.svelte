@@ -81,8 +81,9 @@
                 onclick={() => toggle(song.id)}
               >
                 <span class="songbook-title">{song.title}</span>
-                <span class="songbook-mark" aria-hidden="true">{isPicked(song.id) ? '✓' : '+'}</span
-                >
+                <span class="songbook-mark" aria-hidden="true">
+                  {isPicked(song.id) ? '✓' : '+'}
+                </span>
               </button>
             </li>
           {:else}
@@ -94,9 +95,9 @@
         <div class="songbook-panel-head">
           <span>{selected.length} song{selected.length === 1 ? '' : 's'}</span>
           {#if selected.length > 0}
-            <button type="button" class="link" onclick={() => (draft = emptySongbook())}
-              >Clear</button
-            >
+            <button type="button" class="link" onclick={() => (draft = emptySongbook())}>
+              Clear
+            </button>
           {/if}
         </div>
         <ol class="songbook-list songbook-order">
@@ -111,23 +112,29 @@
                   title="Move up"
                   aria-label={`Move ${song.title} up`}
                   disabled={index === 0}
-                  onclick={() => move(song.id, -1)}>↑</button
+                  onclick={() => move(song.id, -1)}
                 >
+                  ↑
+                </button>
                 <button
                   type="button"
                   class="icon-button"
                   title="Move down"
                   aria-label={`Move ${song.title} down`}
                   disabled={index === selected.length - 1}
-                  onclick={() => move(song.id, 1)}>↓</button
+                  onclick={() => move(song.id, 1)}
                 >
+                  ↓
+                </button>
                 <button
                   type="button"
                   class="icon-button"
                   title="Remove"
                   aria-label={`Remove ${song.title}`}
-                  onclick={() => remove(song.id)}>×</button
+                  onclick={() => remove(song.id)}
                 >
+                  ×
+                </button>
               </span>
             </li>
           {:else}
@@ -146,8 +153,10 @@
       <button
         class="primary"
         disabled={selected.length === 0}
-        onclick={() => onExport({ ...draft })}>Export PDF</button
+        onclick={() => onExport({ ...draft })}
       >
+        Export PDF
+      </button>
     </footer>
   </div>
 </div>

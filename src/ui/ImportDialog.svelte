@@ -61,9 +61,9 @@
       {#if hint}
         {hint}
       {:else}
-        Paste from <a href="https://www.ultimate-guitar.com" target="_blank" rel="noopener"
-          >Ultimate Guitar</a
-        > or any chord site — chords, sections and metadata are converted automatically.
+        Paste from <a href="https://www.ultimate-guitar.com" target="_blank" rel="noopener">
+          Ultimate Guitar
+        </a> or any chord site — chords, sections and metadata are converted automatically.
       {/if}
     </p>
     <textarea

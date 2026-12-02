@@ -146,8 +146,10 @@
               type="button"
               title={song.title}
               onclick={() => onSelect(song.id)}
-              ondblclick={() => startRename(song)}>{song.title}</button
+              ondblclick={() => startRename(song)}
             >
+              {song.title}
+            </button>
             <span class="song-actions">
               <button
                 class="icon-button"
@@ -224,15 +226,19 @@
           class="sidebar-action"
           title="Download every song and its layout settings as a JSON backup"
           disabled={!canExportBackup}
-          onclick={onExportBackup}>Backup</button
+          onclick={onExportBackup}
         >
+          Backup
+        </button>
         <button
           type="button"
           class="sidebar-action"
           title="Restore songs from a JSON backup"
           disabled={!canRestoreBackup}
-          onclick={() => backupInput?.click()}>Restore</button
+          onclick={() => backupInput?.click()}
         >
+          Restore
+        </button>
       </div>
       <span class="storage-note" class:warning={storageNote.warning} title={storageNote.title}>
         {storageNote.text}
